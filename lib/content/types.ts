@@ -58,6 +58,19 @@ export type Project = {
   // Image slot names, filled later per design.
   images: string[];
   media?: ProjectMedia;
+  // The project's own page at /projects/[slug]. Drafted from the project's code and README.
+  detail?: ProjectDetail;
+};
+
+export type ProjectDetail = {
+  // One or two sentences: what goes in and what comes out.
+  problem: string;
+  // How a request moves through the system, in order.
+  flow: { title: string; body: string }[];
+  // Choices visible in the code, each with what it buys.
+  decisions: { title: string; body: string }[];
+  // The system's parts: where each lives in the repo and what it runs.
+  parts: { name: string; runs: string }[];
 };
 
 export type Author = { name: string; self?: boolean };
@@ -91,6 +104,8 @@ export type ContentSet = {
   sectionOrder: SectionId[];
   experience: Experience[];
   projects: Project[];
+  // The three projects the home page shows, by slug; the rest are on /projects.
+  featured: string[];
   publications: Publication[];
   researchInterests?: string[];
   news?: NewsItem[];

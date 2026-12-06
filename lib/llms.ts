@@ -38,7 +38,7 @@ function project(p: Project) {
     `${p.what} ${p.how}`,
     "",
     `Stack: ${p.stack.join(", ")}`,
-    `Links: ${p.links.map(link).join(" · ")}`,
+    `Links: ${[{ label: "Project page", href: `/projects/${p.slug}` }, ...p.links].map(link).join(" · ")}`,
   ].join("\n");
 }
 

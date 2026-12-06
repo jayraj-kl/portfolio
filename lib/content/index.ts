@@ -5,6 +5,7 @@ import { SHARED, logoFor } from "./shared";
 import type { ContentSet, Profile } from "./types";
 
 export { ACTIVE_PROFILE, SHARED, logoFor };
+export { ALL_PROJECTS } from "./shared";
 export type * from "./types";
 
 const SETS: Record<Profile, ContentSet> = { sde: SDE, research: RESEARCH };

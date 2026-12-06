@@ -160,3 +160,22 @@
     cursor: none !important;
   }
 }
+
+/* A project's poster travelling between /projects and its page (React's <ViewTransition>).
+   The page's ease-out, a little longer than a tap's answer, and nothing to click mid-flight. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,785 @@
+/* The proof sheet (/projects, and the home page's three featured rows) and each project's own
+   page. Tokens (--paper, --ink, --rule, the fonts, --ease-out) come from .root in
+   home.module.css; this sheet adds only the rows and the project page. */
+
+/* ---------- The sheet: one ruled row per project ---------- */
+
+.filters {
+  margin-top: 4px;
+}
+
+.list {
+  margin-top: 24px;
+  border-top: 1px solid var(--ink);
+}
+
+.item {
+  border-bottom: 1px solid var(--rule);
+}
+
+.item:focus {
+  outline: none;
+}
+
+.row {
+  --media-pad: 16px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 16.75rem) minmax(0, 1fr) 56px;
+  transition: background-color 180ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: color-mix(in srgb, var(--ink) 2.5%, var(--paper));
+  }
+}
+
+.row:has(.open:active) {
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  transition-duration: 80ms;
+}
+
+.row:has(.open:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.media {
+  position: relative;
+  padding: var(--media-pad) 20px var(--media-pad) 0;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+  transition: border-color 240ms var(--ease-out);
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  transition: transform 700ms var(--ease-out);
+}
+
+/* A real poster: the demo's own frame, cropped to the slot like the clip that replaces it. */
+.poster {
+  object-fit: cover;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--paper);
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+}
+
+/* At the reading line the screen leans in, like a loupe set on the sheet, and the live clip
+   comes up through it. */
+.mediaPlaying .frame {
+  border-color: var(--ink);
+}
+
+.mediaPlaying .still {
+  transform: scale(1.05);
+}
+
+.mediaPlaying .video {
+  opacity: 1;
+}
+
+.chip {
+  position: absolute;
+  left: 10px;
+  bottom: calc(var(--media-pad) + 10px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 9px 0 8px;
+  border-radius: var(--r-chip);
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  color: var(--ink);
+  font-family: var(--home-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    scale 240ms var(--ease-out);
+}
+
+/* A larger target than the chip draws. */
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.chip[data-on] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+button.chip:is(:active, [data-pressed]) {
+  scale: 0.94;
+  transition-duration: 100ms;
+}
+
+.chipQuiet {
+  color: var(--grey);
+  cursor: default;
+}
+
+.chipQuiet::before {
+  content: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 18px 18px 0;
+}
+
+.frameNo {
+  display: flex;
+  gap: 8px;
+  font-family: var(--home-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--grey);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  margin-top: 6px;
+  font-family: var(--home-display), sans-serif;
+  font-weight: 500;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.open {
+  color: inherit;
+  text-decoration: none;
+}
+
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.tagline {
+  margin-top: 2px;
+  color: var(--grey);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.meta {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  font-family: var(--home-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  color: var(--grey);
+}
+
+.stack {
+  min-width: 0;
+}
+
+.source {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule-strong);
+  transition:
+    text-decoration-color 160ms var(--ease-out),
+    opacity 240ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .source:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.source:is(:active, [data-pressed]) {
+  opacity: 0.55;
+  transition-duration: 80ms;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  border-left: 1px solid var(--rule);
+  color: var(--ink);
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+.arrow svg {
+  transition: transform 220ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .row:hover .arrow {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .row:hover .arrow svg {
+    transform: translateX(3px);
+  }
+}
+
+/* Phones: the poster takes the column's full width, the spec and the arrow sit under it. */
+@media (max-width: 640px) {
+  .row {
+    --media-pad: 14px;
+    grid-template-columns: minmax(0, 1fr) 52px;
+  }
+
+  .media {
+    grid-column: 1 / -1;
+    padding: var(--media-pad) 0 0;
+  }
+
+  .chip {
+    bottom: 10px;
+  }
+
+  .body {
+    padding: 14px 14px 16px 0;
+  }
+
+  .name {
+    font-size: 1.25rem;
+  }
+}
+
+/* The way from the home page's three rows to the whole sheet. */
+.allLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 0 0 2px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--home-display), sans-serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  transition: background-color 180ms var(--ease-out);
+}
+
+.allCount {
+  margin-left: 10px;
+  font-family: var(--home-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--grey);
+}
+
+.allArrow {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 56px;
+  border-left: 1px solid var(--rule);
+  color: var(--ink);
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+.allArrow svg {
+  transition: transform 220ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .allLink:hover {
+    background: color-mix(in srgb, var(--ink) 2.5%, var(--paper));
+  }
+
+  .allLink:hover .allArrow {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .allLink:hover .allArrow svg {
+    transform: translateX(3px);
+  }
+}
+
+.allLink:is(:active, [data-pressed]) {
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  transition-duration: 80ms;
+}
+
+.allLink:is(:active, [data-pressed]) .allArrow svg {
+  transform: translateX(5px);
+  transition-duration: 100ms;
+}
+
+@media (max-width: 640px) {
+  .allArrow {
+    width: 52px;
+  }
+}
+
+/* ---------- Page heads (the index and each project) ---------- */
+
+/* A band with no section label (the page head, the pager) still keeps the section's margins. */
+.plain {
+  padding: clamp(36px, 5vw, 56px) var(--pad);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--grey);
+  text-decoration: none;
+  font-family: var(--home-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    color 160ms var(--ease-out),
+    opacity 240ms var(--ease-out);
+}
+
+.back svg {
+  transition: transform 220ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .back:hover {
+    color: var(--ink);
+  }
+
+  .back:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+.back:is(:active, [data-pressed]) {
+  opacity: 0.55;
+  transition-duration: 80ms;
+}
+
+.sheetStart {
+  margin-top: 32px;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.title {
+  margin-top: 22px;
+  font-family: var(--home-display), sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.25rem, 6vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.titleCount {
+  color: var(--grey-display);
+}
+
+.lede {
+  margin-top: 12px;
+  max-width: 34rem;
+  color: var(--grey);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.tagline2 {
+  margin-top: 8px;
+  font-family: var(--home-display), sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--grey-display);
+  text-wrap: balance;
+}
+
+/* ---------- A project's page ---------- */
+
+.player {
+  position: relative;
+  margin-top: 28px;
+}
+
+.playerFrame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-2);
+  cursor: pointer;
+}
+
+.playerFrame[data-novideo] {
+  cursor: default;
+}
+
+.playerStill {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.playerVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--paper);
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+}
+
+.playerOn .playerVideo {
+  opacity: 1;
+}
+
+.playerFrame:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* How far through the clip: a hairline along the frame's foot, scaled rather than resized. */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  z-index: 2;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.playerOn .progress {
+  opacity: 1;
+}
+
+.noDemo {
+  margin-top: 10px;
+  font-family: var(--home-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--grey);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 28px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.fact {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 16px 14px 0;
+  min-width: 0;
+}
+
+.fact + .fact {
+  padding-left: 16px;
+  border-left: 1px solid var(--rule);
+}
+
+.factLabel {
+  font-family: var(--home-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+.factValue {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.factValue a {
+  color: inherit;
+}
+
+.problem {
+  max-width: 36rem;
+  font-family: var(--home-display), sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+.summary {
+  display: grid;
+  gap: 10px;
+  max-width: 65ch;
+  margin-top: 18px;
+}
+
+/* How a request moves through the system: the order is the information, so the steps are numbered. */
+.steps {
+  counter-reset: step;
+  border-top: 1px solid var(--rule);
+}
+
+.step {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0 8px;
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.step::before {
+  content: counter(step, decimal-leading-zero);
+  padding-top: 3px;
+  font-family: var(--home-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--grey);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepTitle {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.stepBody {
+  margin-top: 2px;
+  max-width: 62ch;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+/* The system's parts, as the repository lays them out. */
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  border-top: 1px solid var(--ink);
+}
+
+.parts > div {
+  display: contents;
+}
+
+.parts dt,
+.parts dd {
+  margin: 0;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.parts dt {
+  padding-right: 16px;
+  font-family: var(--home-mono), monospace;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.parts dd {
+  color: var(--grey);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.decisions {
+  display: grid;
+  gap: 22px;
+}
+
+.decisionTitle {
+  font-family: var(--home-display), sans-serif;
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.decisionBody {
+  margin-top: 6px;
+  max-width: 62ch;
+  color: var(--grey);
+}
+
+.linksRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 22px;
+}
+
+/* Previous and next: two cells sharing a rule, so the reader can walk the sheet without it. */
+.pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.pagerLink {
+  display: grid;
+  gap: 4px;
+  padding: 16px 16px 18px 0;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 180ms var(--ease-out);
+}
+
+.pagerLink + .pagerLink {
+  padding: 16px 0 18px 16px;
+  border-left: 1px solid var(--rule);
+  text-align: right;
+}
+
+.pagerDir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--home-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+.pagerLink + .pagerLink .pagerDir {
+  justify-content: flex-end;
+}
+
+.pagerName {
+  font-family: var(--home-display), sans-serif;
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+@media (hover: hover) {
+  .pagerLink:hover {
+    background: color-mix(in srgb, var(--ink) 2.5%, var(--paper));
+  }
+}
+
+.pagerLink:is(:active, [data-pressed]) {
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  transition-duration: 80ms;
+}
+
+@media (max-width: 640px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .fact:nth-child(3) {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .parts dt {
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
+
+  .parts dd {
+    padding-top: 0;
+  }
+
+  .step {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .still,
+  .row:hover .arrow svg,
+  .allLink:hover .allArrow svg,
+  .back:hover svg {
+    transition: none;
+    transform: none;
+  }
+
+  .mediaPlaying .still {
+    transform: none;
+  }
+
+  button.chip:is(:active, [data-pressed]) {
+    scale: none;
+    opacity: 0.8;
+  }
+}

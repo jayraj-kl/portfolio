@@ -59,8 +59,10 @@ export default function RootLayout({
           <GyroscopeCursor
             scopedPaths={{
               "/learn": "[data-arrow-cursor]",
-              // The home page, under either profile, keeps the native cursor.
+              // The home page, under either profile, keeps the native cursor, and so do the
+              // projects pages (/projects and every project under it).
               "/": "[data-arrow-cursor]",
+              "/projects": "[data-arrow-cursor]",
               ...Object.fromEntries(
                 PROFILES.map((p) => [`/${p}`, "[data-arrow-cursor]"]),
               ),

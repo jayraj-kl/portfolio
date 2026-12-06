@@ -71,11 +71,11 @@ const COLOUR = new Set([
 
 // With a hex, the CDN's silhouette in that colour; with none, the real mark, or failing that the
 // silhouette in the brand's own colour.
-function StackIcon({ skill, hex }: { skill: Skill; hex?: string }) {
+function StackIcon({ skill, hex, decorative }: { skill: Skill; hex?: string; decorative?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <span className={styles.stackMono} role="img" aria-label={skill.name}>
+      <span className={styles.stackMono} {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": skill.name })}>
         {initials(skill.name) || skill.name.slice(0, 2)}
       </span>
     );
@@ -89,13 +89,38 @@ function StackIcon({ skill, hex }: { skill: Skill; hex?: string }) {
           ? `/stack/${skill.slug}.svg`
           : `https://cdn.simpleicons.org/${skill.slug}${hex ? `/${hex}` : ""}`
       }
-      alt={skill.name}
-      title={skill.name}
+      alt={decorative ? "" : skill.name}
+      title={decorative ? undefined : skill.name}
       width={30}
       height={30}
       loading="lazy"
       onError={() => setFailed(true)}
     />
+  );
+}
+
+/**
+ * A project's stack as logos with their names, on its own page. Same marks and theme rule as the
+ * home page's tech stack; a tool with no mark (slug null) gets its initials.
+ */
+export function ProjectStack({ items }: { items: { name: string; slug: string | null }[] }) {
+  const dark = useDark();
+  const hex = dark ? "ecece6" : undefined;
+  return (
+    <ul className={styles.projectStack}>
+      {items.map((s) => (
+        <li key={s.name} className={styles.projectStackItem}>
+          {s.slug ? (
+            <StackIcon skill={{ name: s.name, slug: s.slug }} hex={hex} decorative />
+          ) : (
+            <span className={styles.stackMono} aria-hidden="true">
+              {initials(s.name) || s.name.slice(0, 2)}
+            </span>
+          )}
+          <span>{s.name}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

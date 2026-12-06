@@ -1,6 +1,5 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
@@ -8,15 +7,12 @@ import {
   ACTIVE_PROFILE,
   getContent,
   logoFor,
+  ALL_PROJECTS,
   type ContentSet,
   type Profile,
-  type Project,
   type SectionId,
 } from "@/lib/content";
-import {
-  FIGURE_FIELD_DESCRIPTIONS,
-  PROJECT_FIELD_DESCRIPTIONS,
-} from "@/components/home/halftone";
+import { FIGURE_FIELD_DESCRIPTIONS } from "@/components/home/halftone";
 import { HeroBust } from "@/components/home/hero-bust";
 import { Clock, CopyText, EmailButton, PressFeedback } from "@/components/home/interactive";
 import { Contributions, Dock, Expand, Logo, TechStack } from "@/components/home/parts";
@@ -33,7 +29,9 @@ import { Reveal } from "@/components/home/reveal";
 import { HydrationMark } from "@/components/home/hydration-mark";
 import { Still } from "@/components/home/still";
 import styles from "@/components/home/home.module.css";
-import { WorkGrid, type WorkItem } from "@/components/home/work";
+import { ProofSheet } from "@/components/home/work";
+import { publicFile, toWorkItem } from "@/components/home/project-items";
+import sheet from "@/components/home/sheet.module.css";
 
 // The active profile lives at "/", so that is its canonical address; the other set keeps its own.
 export function homeMetadata(profile: Profile): Metadata {
@@ -54,15 +52,6 @@ export function homeMetadata(profile: Profile): Metadata {
   };
 }
 
-// A slot's file is used only when it exists under public/; otherwise the generated field or monogram stands in.
-function publicFile(rel: string | undefined | null) {
-  if (!rel) return null;
-  const clean = rel.replace(/^\//, "");
-  return existsSync(path.join(process.cwd(), "public", clean))
-    ? `/${clean}`
-    : null;
-}
-
 const logoSrc = (name: string) => publicFile(logoFor(name));
 
 // Selecta's two-tone headline: the first phrase in ink, the rest in grey.
@@ -74,33 +63,9 @@ function splitLine(s: string): [string, string] {
   return [s, ""];
 }
 
-// Filter categories derived from each project's stack (as in v2).
-const CATEGORY_OF: Record<string, string> = {
-  LangGraph: "LLM",
-  LangChain: "LLM",
-  Pinecone: "LLM",
-  "Claude API": "LLM",
-  "Apache Kafka": "Infra",
-  Redis: "Infra",
-  Docker: "Infra",
-  Daytona: "Infra",
-  "AWS ECS": "Infra",
-  "AWS S3": "Infra",
-  PostgreSQL: "Data",
-  Prisma: "Data",
-  MongoDB: "Data",
-  "Next.js": "Web",
-  React: "Web",
-  "WebContainer API": "Web",
-};
-const CATEGORY_ORDER = ["LLM", "Infra", "Data", "Web"];
-
-function categoriesOf(p: Project) {
-  const set = new Set(p.stack.map((s) => CATEGORY_OF[s]).filter(Boolean));
-  return CATEGORY_ORDER.filter((c) => set.has(c));
-}
-
-function Row({
+// One band of the plate: a hatched gutter either side of the column. With an id it is a
+// labelled section that focus-pulls in as it is reached; without one it paints at once.
+export function Row({
   children,
   id,
   cellClass,
@@ -149,7 +114,7 @@ function Row({
   );
 }
 
-function Ext({
+export function Ext({
   href,
   children,
   className,
@@ -226,36 +191,25 @@ function Stack({
   );
 }
 
+// The home page shows the set's three featured projects; the rest are a link away on /projects.
 function Work({ c }: { c: ContentSet }) {
-  const items: WorkItem[] = c.projects.map((p) => {
-    const poster = publicFile(p.media?.poster);
-    const link = p.links[0] ?? null;
-    return {
-      slug: p.slug,
-      name: p.name,
-      tagline: p.tagline,
-      year: p.year,
-      what: p.what,
-      how: p.how,
-      stack: p.stack,
-      link,
-      categories: categoriesOf(p),
-      poster,
-      video: publicFile(p.media?.video),
-      gallery: (p.media?.gallery ?? [])
-        .map((g) => publicFile(g))
-        .filter((g): g is string => Boolean(g)),
-      label: poster
-        ? `${p.name}: poster rendered as a diagonal line-screen halftone.`
-        : `Placeholder poster for ${p.name}: ${PROJECT_FIELD_DESCRIPTIONS[p.slug] ?? "a shaded sphere"}, rendered as a diagonal line-screen halftone.`,
-    };
+  const bySlug = new Map(c.projects.map((p) => [p.slug, p]));
+  const items = c.featured.flatMap((slug) => {
+    const p = bySlug.get(slug);
+    return p ? [toWorkItem(p)] : [];
   });
-  const used = CATEGORY_ORDER.filter((cat) =>
-    items.some((i) => i.categories.includes(cat)),
-  );
   return (
     <Row id="work" label="Selected work">
-      <WorkGrid items={items} categories={used} />
+      <ProofSheet items={items} label="Selected work" />
+      <Link className={sheet.allLink} href="/projects">
+        <span>
+          All projects
+          <span className={sheet.allCount}>{ALL_PROJECTS.length}</span>
+        </span>
+        <span className={sheet.allArrow} aria-hidden="true">
+          <ArrowRight size={18} strokeWidth={1.5} />
+        </span>
+      </Link>
     </Row>
   );
 }
@@ -384,14 +338,14 @@ const BUST_SRC = "/home/bust.glb";
 // than scoped by `html:has(.root)` in the stylesheet: a :has() rule on <html> makes the browser
 // check it again every time anything on the page is added or removed, and the page adds a lot
 // while it comes up.
-const PAGE_STYLE = `html{background:#fff;color-scheme:light;scrollbar-color:#8a8a8a #fff}
+export const PAGE_STYLE = `html{background:#fff;color-scheme:light;scrollbar-color:#8a8a8a #fff}
 html.dark{background:#0c0c0b;color-scheme:dark;scrollbar-color:#5a5a57 #0c0c0b}`;
 
 // The stylesheet @paper-design/shaders (the liquid-metal rims) adds to <head> when the first rim
 // starts, copied from its shader-mount.js. A stylesheet added at runtime makes the browser restyle
 // the whole page; the library adds its own only when it can't find one marked data-paper-shader,
 // so printing it here, with the page, means it is never added later.
-const PAPER_SHADER_STYLE = `@layer paper-shaders{:where([data-paper-shader]){isolation:isolate;position:relative;& canvas{contain:strict;display:block;position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;corner-shape:inherit}}}`;
+export const PAPER_SHADER_STYLE = `@layer paper-shaders{:where([data-paper-shader]){isolation:isolate;position:relative;& canvas{contain:strict;display:block;position:absolute;inset:0;z-index:-1;width:100%;height:100%;border-radius:inherit;corner-shape:inherit}}}`;
 
 // Placeholder art until the footer gets its own picture or ASCII recipe.
 const FOOTER_SCENE_ALT =
@@ -442,7 +396,7 @@ export function HomePage({ profile }: { profile: Profile }) {
   const other: Profile = profile === "research" ? "sde" : "research";
   const paletteData: PaletteData = {
     sections: notchSections,
-    work: c.projects.map((p) => ({
+    work: c.projects.filter((p) => c.featured.includes(p.slug)).map((p) => ({
       id: `work-${p.slug}`,
       label: p.name,
       hint: p.year,

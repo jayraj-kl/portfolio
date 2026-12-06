@@ -64,6 +64,28 @@ export const PROJECTS = {
     links: [{ label: "Code", href: "https://github.com/jayraj-kl/dexterio" }],
     images: ["dexterio-1", "dexterio-2", "dexterio-3"],
     media: { poster: "/work/dexterio/poster.jpg", video: "/work/dexterio/demo.mp4" },
+    detail: {
+      problem: "A lesson topic goes in; a rendered Manim animation that explains it comes out, and the student can then ask for changes to that same video.",
+      flow: [
+        { title: "Queue", body: "The API mints a thread ID, hands it straight back to the browser and publishes the render task to Kafka." },
+        { title: "Write", body: "A worker in the Kafka consumer group runs a LangGraph agent that writes the Manim scene, guided by the Manim skill files bundled with the agent." },
+        { title: "Render", body: "The agent's render tool runs that scene in a Daytona sandbox built with Manim and LaTeX, and returns the video, or the error so the agent can fix its code and try again." },
+        { title: "Deliver", body: "The worker marks the thread ready or failed in PostgreSQL, the browser polls the thread until then, and a revision resumes the same thread." },
+      ],
+      decisions: [
+        { title: "Agent state lives in PostgreSQL", body: "The LangGraph checkpointer is backed by PostgreSQL, so any worker can resume any thread by its ID, and a thread survives a worker restart." },
+        { title: "Kafka for renders, not for chat", body: "First renders are heavy fire-and-forget jobs and go through Kafka; revisions go to the worker directly, so its reply can stream back." },
+        { title: "A failed render is an answer, not a crash", body: "The render tool returns errors instead of throwing them, so the agent reads the traceback and corrects its own scene." },
+      ],
+      parts: [
+        { name: "apps/frontend", runs: "React and Vite, better-auth, the lesson and chat views" },
+        { name: "apps/api", runs: "Express, Drizzle; mints threads and publishes tasks" },
+        { name: "packages/worker", runs: "Kafka consumer and Hono server around the agent" },
+        { name: "packages/agent", runs: "LangGraph agents, retrieval, PostgreSQL checkpointer" },
+        { name: "packages/sandbox", runs: "Daytona sandbox image with Manim and LaTeX" },
+        { name: "packages/db", runs: "Drizzle schema on PostgreSQL (Neon)" },
+      ],
+    },
   },
   oneStopDeployment: {
     slug: "one-stop-deployment",
@@ -76,6 +98,27 @@ export const PROJECTS = {
     links: [{ label: "Code", href: "https://github.com/jayraj-kl" }],
     images: ["one-stop-deployment"],
     media: { poster: "/work/one-stop-deployment/poster.jpg", video: "/work/one-stop-deployment/demo.mp4" },
+    detail: {
+      problem: "Give it a GitHub repository and it builds the site and serves it at a subdomain of its own, with the build log readable while it runs.",
+      flow: [
+        { title: "Register", body: "The API stores the project in PostgreSQL with a generated subdomain slug." },
+        { title: "Build", body: "A deploy request queues a deployment and starts a Fargate task on AWS ECS, passing in the repository URL." },
+        { title: "Upload", body: "The build container clones the repository, runs npm install and npm run build, and uploads the output to S3 under the project's ID." },
+        { title: "Log", body: "Each line of build output goes to a Kafka topic, and the API consumes it into ClickHouse, where the logs endpoint reads it back." },
+        { title: "Serve", body: "A reverse proxy reads the subdomain from the request, looks up the project and serves its files from S3." },
+      ],
+      decisions: [
+        { title: "One container per build", body: "Every deployment runs in a Fargate task of its own, so builds never share a filesystem and no build server stands idle." },
+        { title: "Logs as a stream", body: "The build container only produces to Kafka; the API consumes the topic in batches and writes each line to ClickHouse, keyed by deployment." },
+        { title: "Routing by subdomain", body: "The proxy resolves the subdomain at request time, so a new deployment needs no DNS or proxy change." },
+      ],
+      parts: [
+        { name: "upload-service", runs: "Express API, Prisma on PostgreSQL, ECS task launcher, Kafka consumer" },
+        { name: "build-service", runs: "Docker image: clone, build, upload to S3, log to Kafka" },
+        { name: "reverse-proxy", runs: "Express and http-proxy, subdomain to S3" },
+        { name: "frontend", runs: "Next.js and shadcn/ui" },
+      ],
+    },
   },
   demex: {
     slug: "demex",
@@ -88,6 +131,25 @@ export const PROJECTS = {
     links: [{ label: "Code", href: "https://github.com/jayraj-kl/demex-engine" }],
     images: ["demex"],
     media: { poster: "/work/demex/poster.jpg", video: "/work/demex/demo.mp4" },
+    detail: {
+      problem: "A search engine built from the crawler up: it fetches pages, builds the link graph and ranks the results itself, with no search API underneath.",
+      flow: [
+        { title: "Crawl", body: "A TypeScript crawler follows robots.txt and stores each page's text and outgoing links in PostgreSQL." },
+        { title: "Rank pages", body: "The indexer computes a PageRank for every page from the stored link graph." },
+        { title: "Match", body: "A result must contain every term in the query, and the IDF of each term is computed when the query arrives." },
+        { title: "Score", body: "Each page scores Σ(term frequency × IDF) × PageRank, and results come back 50 to a page in the Next.js interface." },
+      ],
+      decisions: [
+        { title: "IDF at query time", body: "IDF is worked out per query rather than stored by the indexer, so it always reflects the pages crawled so far." },
+        { title: "Every term required", body: "A page must contain all the query's terms, which keeps results on topic over a small index." },
+        { title: "One schema for both halves", body: "The crawler and the search interface share one PostgreSQL schema through Drizzle ORM." },
+      ],
+      parts: [
+        { name: "crawler", runs: "TypeScript crawler and PageRank indexer, Drizzle ORM" },
+        { name: "demex", runs: "Next.js search interface with query completion" },
+        { name: "docker-compose", runs: "PostgreSQL" },
+      ],
+    },
   },
   studex: {
     slug: "studex",
@@ -100,6 +162,24 @@ export const PROJECTS = {
     links: [{ label: "Code", href: "https://github.com/jayraj-kl/stud-ex" }],
     images: ["studex"],
     media: { poster: "/work/studex/poster.jpg", video: "/work/studex/demo.mp4" },
+    detail: {
+      problem: "Four subject tutors, for Theory of Computation, Machine Learning, Blockchain and Distributed Cloud Computing, that answer only from their course's textbook.",
+      flow: [
+        { title: "Prepare", body: "A data script splits each course PDF into chunks, embeds them with OpenAI and stores them in Pinecone." },
+        { title: "Ask", body: "A signed-in student picks a tutor and asks a question." },
+        { title: "Retrieve", body: "LangChain fetches the closest chunks from that tutor's course, and the model answers using only that context." },
+        { title: "Answer", body: "The answer streams back into the chat." },
+      ],
+      decisions: [
+        { title: "Answers come from the course PDF", body: "Retrieval is limited to the tutor's own textbook, so answers stay on the syllabus instead of drifting into general knowledge." },
+        { title: "Accounts from the start", body: "NextAuth signs students in with email and password or Google, with users in Prisma on Neon Postgres and mail through React Email and Resend." },
+      ],
+      parts: [
+        { name: "app", runs: "Next.js 15 App Router, shadcn/ui, NextAuth" },
+        { name: "retrieval", runs: "LangChain, OpenAI embeddings, Pinecone" },
+        { name: "data", runs: "Prisma on Neon Postgres" },
+      ],
+    },
   },
   websiteBuilder: {
     slug: "website-builder",
@@ -112,6 +192,23 @@ export const PROJECTS = {
     links: [{ label: "Code", href: "https://github.com/jayraj-kl/website-builder" }],
     images: ["website-builder"],
     media: { poster: "/work/website-builder/poster.jpg", video: "/work/website-builder/demo.mp4" },
+    detail: {
+      problem: "Describe a website in a sentence and get a running multi-file project, installed and served entirely inside the browser tab.",
+      flow: [
+        { title: "Template", body: "The backend's /template route asks Claude whether a React or a Node starter fits, and returns its base files." },
+        { title: "Generate", body: "The /chat route sends the prompt and the template to Claude, which replies with the files to create and the commands to run." },
+        { title: "Run", body: "The frontend turns the reply into build steps, writes the files into a WebContainer, and runs npm install and npm run dev there." },
+        { title: "Preview", body: "The running site shows in a preview pane, beside a Monaco editor, the file tree and the terminal output." },
+      ],
+      decisions: [
+        { title: "No server-side sandbox", body: "WebContainers run Node inside the browser, so generated code never runs on the server, and the backend only talks to Claude." },
+        { title: "Cross-origin isolation", body: "The dev server sends the COEP and COOP headers that WebContainers need to run." },
+      ],
+      parts: [
+        { name: "new-frontend", runs: "React, Vite, Monaco Editor, WebContainer API" },
+        { name: "backend", runs: "Express and the Anthropic SDK" },
+      ],
+    },
   },
   mobileAppBuilder: {
     slug: "mobile-app-builder",
@@ -124,6 +221,26 @@ export const PROJECTS = {
     links: [{ label: "Code", href: "https://github.com/jayraj-kl/mobile-app-builder" }],
     images: ["mobile-app-builder"],
     media: { poster: "/work/mobile-app-builder/poster.jpg", video: "/work/mobile-app-builder/demo.mp4" },
+    detail: {
+      problem: "Describe a mobile app in a sentence; it writes the React Native project, installs its packages and opens it in a code editor in the browser.",
+      flow: [
+        { title: "Prompt", body: "The worker sends the whole conversation to Claude and streams the reply." },
+        { title: "Parse", body: "As the reply streams, a parser picks out file writes and shell commands, such as npm install, from its action tags." },
+        { title: "Apply", body: "Each file is written into the project's workspace and each command runs there, and every step is stored as an action in PostgreSQL." },
+        { title: "Open", body: "The workspace is mounted into a code-server container, so the project opens in VS Code in the browser; a follow-up prompt runs the same loop." },
+      ],
+      decisions: [
+        { title: "Act while the reply streams", body: "Files and commands are applied as soon as their tags close, so the build is under way before Claude finishes answering." },
+        { title: "Every step is a stored action", body: "Each write and command is a row in PostgreSQL, so the interface can show the build step by step and replay it." },
+        { title: "Redis maps projects to workspaces", body: "Redis records which workspace holds each project, so a project's next prompt lands where its files are." },
+      ],
+      parts: [
+        { name: "frontend", runs: "React, Vite, Tailwind CSS, Motion" },
+        { name: "backend", runs: "Express, Drizzle ORM, PostgreSQL, Redis" },
+        { name: "worker", runs: "Express, Anthropic SDK, the action parser" },
+        { name: "docker", runs: "code-server with Node 22" },
+      ],
+    },
   },
   questfest: {
     slug: "questfest",
@@ -136,6 +253,24 @@ export const PROJECTS = {
     links: [{ label: "Code", href: "https://github.com/jayraj-kl/final-RealTimeQuiz-websocket" }],
     images: ["questfest"],
     media: { poster: "/work/questfest/poster.jpg", video: "/work/questfest/demo.mp4" },
+    detail: {
+      problem: "A live quiz for one room: a host runs timed questions, and players on their phones answer together, with a leaderboard after each question.",
+      flow: [
+        { title: "Host", body: "The host opens a room from the admin view; quizzes and questions are stored through a Hono API with Prisma on MongoDB." },
+        { title: "Join", body: "Players join with the room's six-digit code over Socket.IO and wait for the host to start." },
+        { title: "Answer", body: "Each question runs for 20 seconds, and only a player's first answer counts." },
+        { title: "Rank", body: "The top 20 show on a leaderboard after every question, and the final standings are written to a CSV file." },
+      ],
+      decisions: [
+        { title: "Speed counts", body: "A correct answer earns 1,000 points, falling linearly to 500 at the end of the 20-second window." },
+        { title: "Live state apart from stored quizzes", body: "The Socket.IO server holds rooms, players and scores in memory, while the quizzes themselves live behind a separate serverless API." },
+      ],
+      parts: [
+        { name: "socket-backend", runs: "Node.js, Express, Socket.IO: rooms, timing, scoring" },
+        { name: "serverless-quiz-backend", runs: "Hono, Prisma on MongoDB" },
+        { name: "frontend", runs: "React, Tailwind CSS, shadcn/ui" },
+      ],
+    },
   },
 } satisfies Record<string, Project>;
 
@@ -192,3 +327,15 @@ export const PUBLICATIONS = {
     figure: "/papers/icbds2025.jpg",
   },
 } satisfies Record<string, Publication>;
+
+// Every project, newest first: the order of /projects. Each content set picks its own subset
+// and its three featured projects.
+export const ALL_PROJECTS: Project[] = [
+  PROJECTS.dexterio,
+  PROJECTS.mobileAppBuilder,
+  PROJECTS.questfest,
+  PROJECTS.studex,
+  PROJECTS.websiteBuilder,
+  PROJECTS.demex,
+  PROJECTS.oneStopDeployment,
+];

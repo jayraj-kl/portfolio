@@ -1134,6 +1134,28 @@ section.row > .cell {
   font-size: 0.6875rem;
 }
 
+/* A project page's stack: each mark with its name, wrapping in rows. */
+.projectStack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 18px 16px;
+}
+
+.projectStackItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.projectStackItem > :first-child {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
 .tools {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
@@ -1242,221 +1264,16 @@ section.row > .cell {
   }
 }
 
-.cards {
-  display: grid;
-  gap: 36px;
-  margin-top: 30px;
-}
-
 /* The column is wide now, so reading text keeps a comfortable measure. */
-.box p,
-.cardBody p {
+.box p {
   max-width: 72ch;
 }
 
-.cardItem {
-  display: flex;
-  flex-direction: column;
-}
-
-.cardTabs {
-  display: flex;
-  margin-left: 18px;
-  margin-bottom: -1px;
-  position: relative;
-  z-index: 1;
-}
-
-.cardTab {
-  padding: 4px 10px;
-  border: 1px solid var(--rule-strong);
-  border-bottom-color: var(--paper);
-  background: var(--paper);
-  font-family: var(--home-mono), monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.cardTab:first-child {
-  border-top-left-radius: var(--r-chip);
-}
-
-.cardTab:last-child {
-  border-top-right-radius: var(--r-chip);
-}
-
-.cardTab:first-child {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-.cardTabSlug {
-  margin-left: -1px;
-  color: var(--grey);
-  text-transform: none;
-  letter-spacing: 0.02em;
-}
-
-.card {
-  border-radius: var(--r-card);
-  overflow: clip;
-  border: 1px solid var(--rule-strong);
-  background: var(--paper);
-}
-
-.well {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-bottom: 1px solid var(--rule);
-}
-
+/* A still: the line screen drawn on a canvas (still.tsx). */
 .still {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-}
-
-.wellStill {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  aspect-ratio: auto;
-}
-
-.wellVideo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: var(--paper);
-  opacity: 0;
-  transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.wellVideoOn {
-  opacity: 1;
-}
-
-.playBtn {
-  border-radius: var(--r-chip);
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 10px;
-  background: var(--paper);
-  border: 1px solid var(--ink);
-  color: var(--ink);
-  font-family: var(--home-mono), monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.gallery {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  border-bottom: 1px solid var(--rule);
-}
-
-.gallery > li + li {
-  border-left: 1px solid var(--rule);
-}
-
-.galleryStill {
-  aspect-ratio: 16 / 10;
-}
-
-.cardBody {
-  padding: 22px var(--box-pad) 24px;
-}
-
-.cardName {
-  font-family: var(--home-display), sans-serif;
-  font-weight: 500;
-  font-size: 1.5rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.cardTagline {
-  margin-top: 2px;
-  font-family: var(--home-display), sans-serif;
-  font-size: 1.0625rem;
-  color: var(--grey-display);
-}
-
-.cardWhat {
-  margin: 14px 0 8px;
-}
-
-.fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 72px;
-  border-top: 1px solid var(--rule);
-}
-
-.field {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  padding: 12px 16px 14px;
-  border-right: 1px solid var(--rule);
-  min-width: 0;
-}
-
-.field:nth-child(-n + 2) {
-  border-bottom: 1px solid var(--rule);
-}
-
-.fieldLabel {
-  font-family: var(--home-mono), monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--grey);
-}
-
-.fieldValue {
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.arrowCell {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  color: var(--paper);
-  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) {
-  a.arrowCell:hover {
-    background: color-mix(in srgb, var(--ink) 85%, var(--paper));
-  }
-}
-
-a.arrowCell svg {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) {
-  a.arrowCell:hover svg {
-    transform: translateX(3px);
-  }
 }
 
 /* ---------- Publications ---------- */
@@ -2225,13 +2042,11 @@ a.arrowCell svg {
 /* Sections, cards and papers land below the notch, and take focus after a jump without drawing
    a ring. */
 .row[id],
-.cardItem,
 .jumpTarget {
   scroll-margin-top: 64px;
 }
 
 .row[id]:focus,
-.cardItem:focus,
 .jumpTarget:focus,
 .root main:focus {
   outline: none;
@@ -2736,9 +2551,6 @@ a.arrowCell svg {
     gap: 10px;
   }
 
-  .fields {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px;
-  }
 
   .edu {
     grid-template-columns: auto minmax(0, 1fr);
@@ -2837,16 +2649,6 @@ a.rolePillSolid:is(:active, [data-pressed]) {
   transition-duration: 80ms;
 }
 
-a.arrowCell:is(:active, [data-pressed]) {
-  background: color-mix(in srgb, var(--ink) 74%, var(--paper));
-  transition-duration: 80ms;
-}
-
-a.arrowCell:is(:active, [data-pressed]) svg {
-  transform: translateX(5px);
-  transition-duration: 100ms;
-}
-
 /* Text controls dim. */
 .titleLink,
 .textBtn,
@@ -2888,10 +2690,6 @@ a.arrowCell:is(:active, [data-pressed]) svg {
   .dockMobile > button:is(:active, [data-pressed]) {
     scale: none;
     opacity: 0.8;
-  }
-
-  a.arrowCell:is(:active, [data-pressed]) svg {
-    transform: none;
   }
 }
 
