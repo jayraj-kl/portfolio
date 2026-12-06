@@ -56,6 +56,7 @@ export const SDE: ContentSet = {
   featured: ["dexterio", "mobile-app-builder", "demex"],
   projects: [
     PROJECTS.dexterio,
+    PROJECTS.adaTwin,
     PROJECTS.mobileAppBuilder,
     PROJECTS.oneStopDeployment,
     PROJECTS.demex,

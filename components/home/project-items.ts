@@ -20,18 +20,22 @@ const CATEGORY_OF: Record<string, string> = {
   LangChain: "LLM",
   Pinecone: "LLM",
   "Claude API": "LLM",
+  "Gemini API": "LLM",
+  "Google ADK": "LLM",
   "Apache Kafka": "Infra",
   Redis: "Infra",
   Docker: "Infra",
   Daytona: "Infra",
   "AWS ECS": "Infra",
   "AWS S3": "Infra",
+  "Cloudflare Workers": "Infra",
   PostgreSQL: "Data",
   Prisma: "Data",
   MongoDB: "Data",
   "Next.js": "Web",
   React: "Web",
   "WebContainer API": "Web",
+  Hono: "Web",
 };
 export const CATEGORY_ORDER = ["LLM", "Infra", "Data", "Web"];
 
@@ -67,6 +71,10 @@ const STACK_SLUG: Record<string, string | null> = {
   Redis: "redis",
   "Socket.IO": "socketdotio",
   MongoDB: "mongodb",
+  Hono: "hono",
+  "Gemini API": "googlegemini",
+  "Google ADK": "google",
+  "Cloudflare Workers": "cloudflareworkers",
 };
 
 export const stackLogos = (stack: string[]) => stack.map((name) => ({ name, slug: STACK_SLUG[name] ?? null }));

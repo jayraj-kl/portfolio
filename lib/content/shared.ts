@@ -272,6 +272,45 @@ export const PROJECTS = {
       ],
     },
   },
+  adaTwin: {
+    slug: "ada-twin",
+    name: "AdaTwin",
+    tagline: "A factory's twin, run by a crew of AI agents",
+    year: "2026",
+    what: "Turns 360° photos of a factory floor into a walkable 3D twin, runs a simulated shift on it with a crew of AI agents, and shows which changes would make the plant ship more.",
+    how: "A deterministic discrete-event simulation measures the Gemini crew against standard rules over many simulated days, and every change is tried on a copy of the twin before it can be applied.",
+    stack: ["TypeScript", "React", "Hono", "Gemini API", "Google ADK", "PostgreSQL", "Cloudflare Workers", "Docker"],
+    links: [
+      { label: "Code", href: "https://github.com/jayraj-kl/ada-twin" },
+      { label: "Live site", href: "https://ada-twin.web.app" },
+    ],
+    images: ["ada-twin"],
+    media: { poster: "/work/ada-twin/poster.jpg", video: "/work/ada-twin/demo.mp4" },
+    detail: {
+      problem: "A plant manager weighing whether to move machines, add a shift or buy equipment can test the change on a twin of their own floor, and see it measured fairly, before anything moves.",
+      flow: [
+        { title: "Capture", body: "360° panoramas of the floor are uploaded, and World Labs Marble turns them into a walkable 3D world, drawn in the browser as Gaussian splats." },
+        { title: "Twin", body: "The machines and the material flow between them: Gemini drafts the flow from a description, finds the machines in the photos and reads their figures from the plant's documents." },
+        { title: "Shift", body: "The scenario is written in plain words (a heatwave, a rush order, staff off sick), and a crew of a planner, technicians and a supervisor, each with a personality, is put on it." },
+        { title: "Run & redesign", body: "The API streams the shift to the page as the agents decide. The crew is compared with standard rules over many simulated days, and picked changes run as a trial on a copy of the twin." },
+        { title: "Results", body: "Applied changes are ranked by how much more the plant ships, and Nano Banana draws them into photos of the plant." },
+      ],
+      decisions: [
+        { title: "Same seed, same days", body: "Every source, machine and unit draws from its own seeded random stream, so changing one part of the plant leaves the rest of its luck as it was, and two runs on one seed meet the same arrivals and breakdowns." },
+        { title: "Citations checked without a model", body: "A figure read from a document cites its page and passage, and plain text matching confirms the passage is there and states the value, so the same claim always gets the same verdict." },
+        { title: "Only tested changes apply", body: "A picked change runs on a copy of the twin first; only changes that have been through a trial can be applied to the twin itself." },
+        { title: "One API, two runtimes", body: "The Hono API runs on Node locally and on Cloudflare Workers in production, with Neon for Postgres and R2 for files." },
+      ],
+      parts: [
+        { name: "apps/frontend", runs: "React 19, Vite, Tailwind 4, Gaussian splats on three.js; in English, Hindi and Kannada" },
+        { name: "apps/api", runs: "Hono and Better Auth, on Node or Cloudflare Workers" },
+        { name: "packages/sim", runs: "The discrete-event simulation: machines, buffers, breakdowns, wear, repairs, crews" },
+        { name: "packages/agent", runs: "The crew and single-purpose agents, on Google ADK and the Gemini API" },
+        { name: "packages/db", runs: "Drizzle on Postgres, or Neon in production" },
+        { name: "packages/world", runs: "The World Labs Marble client" },
+      ],
+    },
+  },
 } satisfies Record<string, Project>;
 
 export const PUBLICATIONS = {
@@ -332,6 +371,7 @@ export const PUBLICATIONS = {
 // and its three featured projects.
 export const ALL_PROJECTS: Project[] = [
   PROJECTS.dexterio,
+  PROJECTS.adaTwin,
   PROJECTS.mobileAppBuilder,
   PROJECTS.questfest,
   PROJECTS.studex,

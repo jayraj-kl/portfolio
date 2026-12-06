@@ -78,6 +78,7 @@ export const RESEARCH: ContentSet = {
   featured: ["dexterio", "studex", "mobile-app-builder"],
   projects: [
     PROJECTS.dexterio,
+    PROJECTS.adaTwin,
     PROJECTS.studex,
     PROJECTS.websiteBuilder,
     PROJECTS.mobileAppBuilder,
