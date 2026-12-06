@@ -52,7 +52,13 @@ export const SDE: ContentSet = {
       how: "NATS publish/subscribe in place of synchronous HTTP between services.",
     },
   ],
-  projects: [PROJECTS.dexterio, PROJECTS.oneStopDeployment, PROJECTS.demex],
+  projects: [
+    PROJECTS.dexterio,
+    PROJECTS.mobileAppBuilder,
+    PROJECTS.oneStopDeployment,
+    PROJECTS.demex,
+    PROJECTS.questfest,
+  ],
   publications: [PUBLICATIONS.hipc2026, PUBLICATIONS.icbds2025],
   cv: { label: "Résumé", href: "/cv/jayraj-ladkat-resume.pdf" },
   closing: {
