@@ -74,8 +74,8 @@ export const RESEARCH: ContentSet = {
       how: "NATS publish/subscribe between services, so requests stop waiting on each other under load.",
     },
   ],
-  // Home shows these three; /projects lists every project.
-  featured: ["dexterio", "studex", "mobile-app-builder"],
+  // Home shows these; /projects lists every project.
+  featured: ["ada-twin", "studex", "mobile-app-builder", "website-builder"],
   projects: [
     PROJECTS.dexterio,
     PROJECTS.adaTwin,

@@ -191,7 +191,7 @@ function Stack({
   );
 }
 
-// The home page shows the set's three featured projects; the rest are a link away on /projects.
+// The home page shows the set's featured projects; the rest are a link away on /projects.
 function Work({ c }: { c: ContentSet }) {
   const bySlug = new Map(c.projects.map((p) => [p.slug, p]));
   const items = c.featured.flatMap((slug) => {

@@ -52,12 +52,14 @@ export const SDE: ContentSet = {
       how: "NATS publish/subscribe in place of synchronous HTTP between services.",
     },
   ],
-  // Home shows these three; /projects lists every project.
-  featured: ["dexterio", "mobile-app-builder", "demex"],
+  // Home shows these; /projects lists every project.
+  featured: ["ada-twin", "studex", "mobile-app-builder", "website-builder"],
   projects: [
     PROJECTS.dexterio,
     PROJECTS.adaTwin,
+    PROJECTS.studex,
     PROJECTS.mobileAppBuilder,
+    PROJECTS.websiteBuilder,
     PROJECTS.oneStopDeployment,
     PROJECTS.demex,
     PROJECTS.questfest,
