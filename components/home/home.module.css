@@ -1440,7 +1440,8 @@ section.row > .cell {
    right, centred on the block, and sits behind the actions where the two overlap. */
 .close {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(200px, 34%, 230px);
+  /* The figure's column is wide enough to play the tray in, score line and all. */
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 38%, 240px);
   align-items: center;
   column-gap: 24px;
 }
@@ -1473,6 +1474,15 @@ section.row > .cell {
   translate: calc(-1 * var(--shift)) calc(-1 * var(--lift));
 }
 
+/* The close's game: the tray and its score line beside the text, in the top row only, so the
+   email and résumé row underneath never shares space with it. */
+.close .closeGame {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  margin: 0 0 16px;
+}
+
 /* The figure's palette follows the page's paper and ink in both themes. */
 .closeStage {
   --hairline-plate: var(--paper);
@@ -1497,6 +1507,16 @@ section.row > .cell {
 
   .closeActions {
     grid-row: 3;
+  }
+
+  /* Stacked: the text and the actions come first; the tray follows them, never before the email. */
+  .close .closeGame {
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: center;
+    width: min(70%, 240px);
+    /* Room above for the info panel to open into without covering the résumé button. */
+    margin: 72px 0 0;
   }
 
   /* Here the headroom would only be a gap under the text: take it out of the flow instead.
@@ -2700,4 +2720,239 @@ a.rolePillSolid:is(:active, [data-pressed]) {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
+}
+
+/* ---------- Hairline games (hairline-game.tsx, /lab/hairline-games) ---------- */
+
+.gameFig {
+  position: relative;
+  margin: 0;
+}
+
+/* The stage: a hairline figure on the page's paper and ink, as the close's figure is. */
+.gameStage {
+  --hairline-plate: var(--paper);
+  --hairline-hi: var(--ink);
+  width: 100%;
+  /* The figure's box is held before it loads, so nothing below it moves. */
+  aspect-ratio: 5 / 4;
+  border-radius: var(--r-card);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Announced, not shown: the panel shows the same score when it is open. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The info button, in the stage's top-right corner; its panel opens beneath it. */
+.gameInfo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+
+/* A 16px mark in a 44px target, drawn in the figure's own hairline. */
+.gameInfoButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--grey);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms var(--ease-out);
+}
+
+.gameInfoButton svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.gameInfoButton .gameInfoDot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.gameInfo:has(:focus-visible) .gameInfoButton,
+.gameInfo[data-open] .gameInfoButton {
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gameInfo:hover .gameInfoButton {
+    color: var(--ink);
+  }
+}
+
+.gameInfoButton:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: -8px;
+}
+
+/* The panel: hidden until the button is hovered (with a mouse), reached by keyboard, or pinned by
+   a click or tap. It opens upward from the button, into the empty room above the figure, so it
+   never covers the game being played. Its bottom padding bridges the pointer from the button into
+   the card, so the card stays open while the pointer is on it; leaving, it lingers a moment. */
+.gamePanel {
+  position: absolute;
+  bottom: 30px;
+  right: 6px;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 48px));
+  padding-bottom: 6px;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 4px;
+  transition:
+    opacity 160ms var(--ease-out) 200ms,
+    translate 160ms var(--ease-out) 200ms,
+    visibility 0s linear 360ms;
+}
+
+.gameInfo:has(:focus-visible) .gamePanel,
+.gameInfo[data-open] .gamePanel {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 160ms var(--ease-out),
+    translate 160ms var(--ease-out),
+    visibility 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gameInfo:hover .gamePanel {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 160ms var(--ease-out),
+      translate 160ms var(--ease-out),
+      visibility 0s;
+  }
+}
+
+.gamePanelCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-ctl);
+  background: var(--paper);
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.35);
+  font-family: var(--home-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* The game's name and its score share a line: "Tilt tray · Hole 1 of 3". */
+.gamePanelHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.gamePanelTitle {
+  color: var(--ink);
+}
+
+.gameStatus {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.gameStatus::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--grey);
+}
+
+.gameStatus:empty {
+  display: none;
+}
+
+.gameHint {
+  grid-column: 1 / -1;
+  color: var(--grey);
+}
+
+.gameReset {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.gameReset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .gameReset:not(:disabled):hover {
+    border-color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gamePanel {
+    translate: none;
+  }
+}
+
+/* The lab: the games two to a row on wide screens, one on phones. */
+.gameLab {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(32px, 6vw, 72px) var(--pad) 96px;
+}
+
+.gameLabTitle {
+  font-family: var(--home-display), sans-serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.gameGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 48px 40px;
+  margin-top: 40px;
+}
+
+.gameTitle {
+  margin-bottom: 8px;
+  font-family: var(--home-sans), sans-serif;
+  font-weight: 600;
+  font-size: 1.0625rem;
 }

@@ -21,16 +21,22 @@ type Kernel = {
   mk(tag: string, attrs: Record<string, string>, parent: Element): SVGSVGElement;
 };
 
-const text = (src: string) =>
+export const text = (src: string) =>
   fetch(src).then((r) => {
     if (!r.ok) throw new Error(`hairline: ${src} ${r.status}`);
     return r.text();
   });
 
 // The kernel declares `var HL`; run once, in its own scope, and hand its value back.
+// A failed fetch is forgotten, so the next figure to come near tries again.
 let kernel: Promise<Kernel> | null = null;
-const loadKernel = () =>
-  (kernel ??= text("/hairline/kernel.js").then((src) => new Function(`${src}\nreturn HL;`)() as Kernel));
+export const loadKernel = () =>
+  (kernel ??= text("/hairline/kernel.js")
+    .then((src) => new Function(`${src}\nreturn HL;`)() as Kernel)
+    .catch((err) => {
+      kernel = null;
+      throw err;
+    }));
 
 export function HairlineFigure({ name }: { name: string }) {
   const stage = useRef<HTMLDivElement>(null);

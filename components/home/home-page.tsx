@@ -24,7 +24,7 @@ import type { PaletteData } from "@/components/home/palette-items";
 import { PreviousRoles } from "@/components/home/previous-roles";
 import { INTRO_ID, type NotchSection } from "@/components/home/notch-sections";
 import { SiteFooter } from "@/components/home/footer";
-import { HairlineFigure } from "@/components/home/hairline-figure";
+import { HairlineGame } from "@/components/home/hairline-game";
 import { Reveal } from "@/components/home/reveal";
 import { HydrationMark } from "@/components/home/hydration-mark";
 import { Still } from "@/components/home/still";
@@ -508,13 +508,13 @@ export function HomePage({ profile }: { profile: Profile }) {
         {order.map((b) => blocks[b])}
 
         <Row id="contact" label="Get in touch">
-          {/* No card: the close sits straight on the frame, with a Pokéball beside it. */}
+          {/* No card: the close sits straight on the frame, with a tray to tilt beside it. */}
           <div className={styles.close}>
             <div className={styles.closeText}>
               <h3 className={styles.closeHead}>{c.closing.heading}</h3>
               <p className={styles.closeBody}>{c.closing.body}</p>
             </div>
-            <HairlineFigure name="pokeball" />
+            <HairlineGame name="tilt-tray" title="Tilt tray" className={styles.closeGame} />
             <div className={`${styles.actions} ${styles.actionsLeft} ${styles.closeActions}`}>
               <EmailButton email={shared.email} />
               <LiquidMetalBorder radius={10} press className={styles.press}>
