@@ -1,6 +1,8 @@
 /**
- * Tilt tray: a shallow rounded tray with a low rim, a ball, a hole in the
- * floor and two or three low walls that make a small maze. The tray leans
+ * Tilt tray: a shallow rounded tray with a low rim, a ball, a ringed goal hole
+ * in the floor and low walls that make a small maze; from the fourth of its ten
+ * layouts on, plain holes are traps that send the ball back to its start. Each
+ * layout is harder than the last. The tray leans
  * towards the pointer (or the held arrow keys) on a spring, at most a few
  * degrees, and the ball rolls downhill in the tray's own plane: it gathers
  * speed from the tilt, loses it to rolling friction and to every bounce off
@@ -32,14 +34,63 @@ const KEYF = 0.65; // the arrow keys tilt this share of the steepest tilt
 const KEYS = { ArrowRight: [SQ, -SQ], ArrowLeft: [-SQ, SQ], ArrowDown: [SQ, SQ], ArrowUp: [-SQ, -SQ] };
 const deg = (d) => (d * Math.PI) / 180;
 const fmt = (s) => s.toFixed(1) + "s";
+// The best round, kept per number of layouts: a round of three is no rival for a round of ten.
 
-// Three hand-made layouts, in the tray's frame: +x runs down to the right, +y down to the left.
-// Walls are [x0, y0, x1, y1]; one that meets the near rim runs on under it.
+// Ten hand-made layouts, in the tray's frame: +x runs down to the right, +y down to the left.
+// Walls are [x0, y0, x1, y1]; one that meets the near rim runs on under it. Traps are holes that
+// send the ball back to its start, the clock still running; `cap` is the slowest a ball must be
+// rolling to drop into the goal (lower is harder). Each layout asks a little more than the last:
+// the first three teach the tilt, four and five bring in traps, six and seven a winding run,
+// and the last three narrow every gap.
 const LAYOUTS = [
   { ball: [-46, -30], hole: [44, 28], walls: [[-22, -IY, -17, 14], [15, -14, 20, IY + 2]] },
   { ball: [-46, -30], hole: [-44, 30], walls: [[-28, -IY, -23, -6], [-IX, 10, 18, 15]] },
   { ball: [-46, -30], hole: [-1, 0], walls: [[-17, -15, 14, -10], [-17, 10, 14, 15], [-24, -8, -19, 8]] },
+  // One trap, at the turn round the end of a long wall.
+  { ball: [-46, -30], hole: [-44, 30], walls: [[-IX, -4, 22, 1]], traps: [[42, -2]] },
+  // The goal in a box open on its far side, with traps either side of the way in.
+  {
+    ball: [46, 30], hole: [-2, 0],
+    walls: [[-18, -16, 14, -11], [-18, 11, 14, 16], [9, -11, 14, 11]],
+    traps: [[-38, -6], [30, -26], [-36, 26]],
+  },
+  // A winding run: down, up and down again.
+  { ball: [-46, -30], hole: [44, -30], walls: [[-34, -IY, -29, 20], [-6, -20, -1, IY + 2], [22, -IY, 27, 20]] },
+  // A field of traps and no walls: find the line through it.
+  {
+    ball: [-46, -30], hole: [46, 30], walls: [],
+    traps: [
+      [-26, -30], [-4, -30], [18, -30], [40, -30],
+      [-38, -10], [-15, -10], [7, -10], [29, -10], [51, -10],
+      [-26, 10], [-4, 10], [18, 10], [40, 10],
+      [-38, 30], [-15, 30], [7, 30], [29, 30],
+    ],
+    cap: 100,
+  },
+  // The winding run again, with a trap in each straight.
+  {
+    ball: [-46, -30], hole: [44, -30],
+    walls: [[-34, -IY, -29, 20], [-6, -20, -1, IY + 2], [22, -IY, 27, 20]],
+    traps: [[-51, 2], [-21.5, 6], [6.5, -6], [44, 10]],
+    cap: 100,
+  },
+  // A walled spiral in to the middle, with traps where an overshoot lands.
+  {
+    ball: [-46, -30], hole: [2, 8],
+    walls: [[-30, -28, 40, -23], [35, -23, 40, 26], [-26, 21, 40, 26], [-26, -10, -21, 21], [-21, -10, 18, -5]],
+    traps: [[-44, -6], [-46, 26], [-12, 11], [14, 11]],
+    cap: 95,
+  },
+  // Everything at once: a long run through three straights, a trap on every short cut.
+  {
+    ball: [-46, -30], hole: [42, 31],
+    walls: [[-30, -IY, -25, 14], [0, -14, 5, IY + 2], [27, 14, IX, 19], [27, -14, 32, 14]],
+    traps: [[-44, 22], [-14, -30], [-16.5, 10], [16, -30], [12.5, 4], [46, 2]],
+    cap: 90,
+  },
 ];
+
+const BEST = `hairline:tilt-tray:best:${LAYOUTS.length}`;
 
 /** The turn of the tray by tilt (tx, ty): the side towards (tx, ty) goes down by |t| radians. */
 function rotor(tx, ty) {
@@ -101,7 +152,7 @@ function mount({ stage, svg, read }, value) {
   const outer = rrect(-OX, -OY, OX, OY, RO, 8);
   const inner = rrect(-IX, -IY, IX, IY, RI, 8);
   const crease = rrect(-OX + CB, -OY + CB, OX - CB, OY - CB, RO - CB, 8);
-  const holeRing = circ(HR, 48), shadowRing = circ(BR * 1.05, 28);
+  const holeRing = circ(HR, 48), shadowRing = circ(BR * 1.05, 28), goalRing = circ(HR + 3.5, 56);
   const N = outer.length;
 
   // Fit the steepest pose the slider allows, in every direction.
@@ -118,8 +169,11 @@ function mount({ stage, svg, read }, value) {
   const bodyEl = mk("path", { class: "sil" }, g);
   const mouthEl = mk("path", {}, g);
   const floorEl = mk("path", { class: "nf lo" }, g);
-  const holeEl = mk("path", { class: "lo" }, g);
+  const holeEl = mk("path", { class: "sil" }, g); // the goal's rim, drawn firmer than a trap's
   const holeWallEl = mk("path", { class: "nf lo" }, g);
+  // The goal's target ring, which tells it from the traps; the traps are plain holes.
+  const goalEl = mk("path", { class: "nf dash" }, g);
+  const trapsG = mk("g", {}, g);
   const content = mk("g", {}, g);
   const ballG = mk("g", {}, content);
   const shadowEl = mk("path", { class: "lo" }, ballG);
@@ -133,7 +187,8 @@ function mount({ stage, svg, read }, value) {
   const tx = spring(0, { k: 70, c: 12, eps: 0.0004 });
   const ty = spring(0, { k: 70, c: 12, eps: 0.0004 });
 
-  let li = 0, L = LAYOUTS[0], walls = [];
+  let li = 0, L = LAYOUTS[0], walls = [], traps = [];
+  let sinkAt = [0, 0], fell = false; // where the ball is sinking, and whether into a trap
   let bx = 0, by = 0, bz = BR, vx = 0, vy = 0;
   let phase = "play", waitUntil = 0, resting = false, restAcc = 0, restN = 0;
   let holeStart = null, total = 0, holdRead = false, best = null;
@@ -143,7 +198,7 @@ function mount({ stage, svg, read }, value) {
   let drawnTilt = "", drawnBall = "";
 
   try {
-    const b = parseFloat(localStorage.getItem("hairline:tilt-tray:best"));
+    const b = parseFloat(localStorage.getItem(BEST));
     if (b > 0) best = b;
   } catch {}
 
@@ -165,6 +220,12 @@ function mount({ stage, svg, read }, value) {
       w.el = solid(content);
       content.insertBefore(w.el.g, ballG);
     }
+    trapsG.replaceChildren();
+    traps = (L.traps ?? []).map((at) => ({
+      at,
+      rim: mk("path", { class: "lo" }, trapsG),
+      wall: mk("path", { class: "nf lo" }, trapsG),
+    }));
     placeBall();
     drawnTilt = "";
   }
@@ -175,6 +236,18 @@ function mount({ stage, svg, read }, value) {
     vx = vy = 0;
     phase = "play";
     holeStart = null;
+    fell = false;
+    wakeBall();
+    retarget();
+  }
+
+  // After a trap: the ball waits at the start again, and the clock keeps running.
+  function respawn() {
+    [bx, by] = L.ball;
+    bz = BR;
+    vx = vy = 0;
+    phase = "play";
+    fell = false;
     wakeBall();
     retarget();
   }
@@ -237,11 +310,18 @@ function mount({ stage, svg, read }, value) {
   function physics(dt, now) {
     const steps = Math.max(1, Math.ceil(dt / SUB)), h = dt / steps;
     const ax0 = G * tx.x, ay0 = G * ty.x, at = Math.hypot(ax0, ay0);
-    const [hx, hy] = L.hole;
+    const cap = L.cap ?? VCAP;
     let moved = 0;
     for (let s = 0; s < steps; s++) {
       let ax = ax0, ay = ay0;
-      const dxh = hx - bx, dyh = hy - by, dh = Math.hypot(dxh, dyh);
+      // The nearest hole, goal or trap, draws the ball in once it is over its mouth.
+      let hx = L.hole[0], hy = L.hole[1], trap = false;
+      let dh = Math.hypot(hx - bx, hy - by);
+      for (const t of traps) {
+        const d = Math.hypot(t.at[0] - bx, t.at[1] - by);
+        if (d < dh) { dh = d; hx = t.at[0]; hy = t.at[1]; trap = true; }
+      }
+      const dxh = hx - bx, dyh = hy - by;
       if (dh < HR && dh > 1e-6) { ax += (dxh / dh) * PULL; ay += (dyh / dh) * PULL; }
       if (Math.hypot(vx, vy) < 1.5 && at < STICK && dh >= HR) { vx = vy = 0; continue; }
       vx += ax * h;
@@ -256,7 +336,10 @@ function mount({ stage, svg, read }, value) {
       by += vy * h;
       collide();
       moved += Math.hypot(bx - ox, by - oy);
-      if (Math.hypot(hx - bx, hy - by) < HR * 0.8 && Math.hypot(vx, vy) < VCAP) { sink(now); return; }
+      if (Math.hypot(hx - bx, hy - by) < HR * 0.8 && Math.hypot(vx, vy) < (trap ? VCAP : cap)) {
+        sink(now, [hx, hy], trap);
+        return;
+      }
     }
     if (holeStart === null && moved > 0.02) {
       holeStart = now;
@@ -270,22 +353,28 @@ function mount({ stage, svg, read }, value) {
     }
   }
 
-  function sink(now) {
+  function sink(now, at, trap) {
     phase = "sink";
-    const t = holeStart === null ? 0 : (now - holeStart) / 1000;
-    total += t;
+    sinkAt = at;
+    fell = trap;
     xt = tween(bx, 180); yt = tween(by, 180); zt = tween(BR, 340);
-    tset(xt, L.hole[0], now, 0);
-    tset(yt, L.hole[1], now, 0);
+    tset(xt, at[0], now, 0);
+    tset(yt, at[1], now, 0);
     tset(zt, -2.4 * BR, now, 60);
     holdRead = true;
+    if (trap) {
+      say(`Hole ${li + 1} · fell in · back to the start`);
+      return;
+    }
+    const t = holeStart === null ? 0 : (now - holeStart) / 1000;
+    total += t;
     if (li < LAYOUTS.length - 1) {
       say(`Hole ${li + 1} sunk · ${fmt(t)}`);
     } else {
       const fresh = !best || total < best;
       if (fresh) {
         best = total;
-        try { localStorage.setItem("hairline:tilt-tray:best", best.toFixed(2)); } catch {}
+        try { localStorage.setItem(BEST, best.toFixed(2)); } catch {}
       }
       say(`Round ${fmt(total)} · ` + (fresh ? "new best" : `best ${fmt(best)}`));
     }
@@ -329,6 +418,19 @@ function mount({ stage, svg, read }, value) {
       };
       const foot = holeRing.map((q) => W(hx + q.u, hy + q.v, -HD));
       holeWallEl.setAttribute("d", open(runIdx(foot.length, (i) => facing(holeRing[i].nu, holeRing[i].nv) <= 0 && inM(foot[i])).map((i) => foot[i])));
+      goalEl.setAttribute("d", poly(goalRing.map((q) => W(hx + q.u, hy + q.v, 0))));
+      // The traps: the same hole, without the ring.
+      for (const t of traps) {
+        const m = holeRing.map((q) => W(t.at[0] + q.u, t.at[1] + q.v, 0));
+        t.rim.setAttribute("d", poly(m));
+        const sg = cross(m[0], m[1], m[2]) < 0 ? -1 : 1;
+        const inT = (p) => {
+          for (let i = 0; i < m.length; i++) if (sg * cross(m[i], m[(i + 1) % m.length], p) < 0) return false;
+          return true;
+        };
+        const ft = holeRing.map((q) => W(t.at[0] + q.u, t.at[1] + q.v, -HD));
+        t.wall.setAttribute("d", open(runIdx(ft.length, (i) => facing(holeRing[i].nu, holeRing[i].nv) <= 0 && inT(ft[i])).map((i) => ft[i])));
+      }
       // The walls.
       const Pt = (x, y, z) => W(x, y, z);
       const front = (q) => facing(q.nu, q.nv) >= -1e-6;
@@ -356,7 +458,8 @@ function mount({ stage, svg, read }, value) {
     } else {
       // Sinking: only what is above the floor, or seen through the hole's mouth, shows.
       shadowEl.setAttribute("d", "");
-      const well = hull(holeRing.map((q) => W(hx + q.u, hy + q.v, 0)).concat(holeRing.map((q) => W(hx + q.u, hy + q.v, 40))));
+      const [sx, sy] = sinkAt;
+      const well = hull(holeRing.map((q) => W(sx + q.u, sy + q.v, 0)).concat(holeRing.map((q) => W(sx + q.u, sy + q.v, 40))));
       disc = clipTo(disc, well);
     }
     ballEl.setAttribute("d", disc.length > 2 ? poly(disc) : "");
@@ -391,7 +494,10 @@ function mount({ stage, svg, read }, value) {
       moving = true;
     } else if (phase === "wait") {
       moving = true;
-      if (now >= waitUntil + (a || b ? 400 : 0)) next();
+      if (now >= waitUntil + (a || b ? 400 : 0)) {
+        if (fell) { respawn(); holdRead = false; say(playStatus()); }
+        else next();
+      }
     }
     draw();
     return moving;
@@ -447,7 +553,7 @@ function mount({ stage, svg, read }, value) {
 
 hairline({
   name: "tilt-tray",
-  means: "A shallow rounded tray, lying level, with a ball at one end, a hole in the floor and low walls between them: tilting the tray rolls the ball towards the hole.",
+  means: "A shallow rounded tray, lying level, with a ball at one end, a ringed hole in the floor and low walls between them, and on later layouts more holes to avoid: tilting the tray rolls the ball towards the ringed hole.",
   range: [6, 10, 14],
   play: {
     keys: "Hold ← → ↑ ↓ to tilt · R restarts",
