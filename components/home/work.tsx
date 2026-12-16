@@ -13,7 +13,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import Image from "next/image";
+import type { Recognition } from "@/lib/content";
 import { claim, release, tryPlay } from "./demo-store";
+import { Seal } from "./seal";
 import { Still } from "./still";
 import styles from "./home.module.css";
 import sheet from "./sheet.module.css";
@@ -29,6 +31,7 @@ export type WorkItem = {
   poster: string | null;
   video: string | null;
   label: string;
+  recognition: Recognition | null;
 };
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
@@ -200,6 +203,7 @@ function Row({
       <span className={sheet.arrow} aria-hidden="true">
         <ArrowRight size={18} strokeWidth={1.5} />
       </span>
+      {item.recognition ? <Seal recognition={item.recognition} /> : null}
     </article>
   );
 }

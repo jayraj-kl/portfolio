@@ -37,6 +37,12 @@ function project(p: Project) {
     "",
     `${p.what} ${p.how}`,
     "",
+    ...(p.recognition
+      ? [
+          `Recognition: ${p.recognition.rank}, ${p.recognition.event} (${p.recognition.by}), ${p.recognition.stage} at ${p.recognition.venue}, ${p.recognition.date}.`,
+          "",
+        ]
+      : []),
     `Stack: ${p.stack.join(", ")}`,
     `Links: ${[{ label: "Project page", href: `/projects/${p.slug}` }, ...p.links].map(link).join(" · ")}`,
   ].join("\n");

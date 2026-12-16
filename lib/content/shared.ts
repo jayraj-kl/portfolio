@@ -282,10 +282,32 @@ export const PROJECTS = {
     stack: ["TypeScript", "React", "Hono", "Gemini API", "Google ADK", "PostgreSQL", "Cloudflare Workers", "Docker"],
     links: [
       { label: "Code", href: "https://github.com/jayraj-kl/ada-twin" },
-      { label: "Live site", href: "https://ada-twin.web.app" },
+      { label: "Live site", href: "https://ada-twin.vercel.app" },
     ],
     images: ["ada-twin"],
     media: { poster: "/work/ada-twin/poster.jpg", video: "/work/ada-twin/demo.mp4" },
+    // The result and the organisers are from their email of 5 Dec 2026 (Hack2skill, for Google
+    // DeepMind and Google Cloud); the format and dates from the public listings of the event.
+    recognition: {
+      rank: "Top 20 finalist",
+      event: "Startup Buildathon India 2026",
+      by: "Google DeepMind × Google Cloud",
+      stage: "Grand Finale",
+      venue: "Google, Bengaluru",
+      date: "12/2026",
+      href: "https://hack2skill.com/event/startupbuildathon2026",
+      about:
+        "A national programme from Google DeepMind and Google Cloud, run with Hack2skill, Nasscom and Headstart, for founders building AI products in India. Teams had two days to build a working product, and were judged on how far it could go as a startup as well as how it was built.",
+      path: [
+        { title: "City round", body: "A two-day build in one of 10 Indian cities, from 20 November 2026." },
+        { title: "Regional showcase", body: "Teams from the city rounds presented again at one of three regional showcases." },
+        {
+          title: "Grand Finale",
+          body: "20 teams presented at Google's office in Bengaluru on 2 December 2026, and the jury picked a Top 10 from them. AdaTwin was one of the 20.",
+          reached: true,
+        },
+      ],
+    },
     detail: {
       problem: "A plant manager weighing whether to move machines, add a shift or buy equipment can test the change on a twin of their own floor, and see it measured fairly, before anything moves.",
       flow: [

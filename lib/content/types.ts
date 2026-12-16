@@ -58,8 +58,29 @@ export type Project = {
   // Image slot names, filled later per design.
   images: string[];
   media?: ProjectMedia;
+  // An honour the project earned, drawn as a seal on its row. Only what the organisers wrote.
+  recognition?: Recognition;
   // The project's own page at /projects/[slug]. Drafted from the project's code and README.
   detail?: ProjectDetail;
+};
+
+export type Recognition = {
+  // The honour, with its figure: "Top 20 finalist" puts "20" at the seal's centre.
+  rank: string;
+  event: string;
+  // Who ran it.
+  by: string;
+  // The round the project reached, and where it was held.
+  stage: string;
+  venue: string;
+  // "MM/YYYY".
+  date: string;
+  // The competition's own page.
+  href: string;
+  // What the competition is, for the project's page. Public facts and the organisers' emails only.
+  about: string;
+  // The competition's rounds, in order; `reached` marks the one the project got to.
+  path: { title: string; body: string; reached?: boolean }[];
 };
 
 export type ProjectDetail = {

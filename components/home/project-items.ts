@@ -91,6 +91,7 @@ export function toWorkItem(p: Project): WorkItem {
     categories: categoriesOf(p),
     poster,
     video: publicFile(p.media?.video),
+    recognition: p.recognition ?? null,
     label: poster
       ? `${p.name}: its landing page.`
       : `Placeholder poster for ${p.name}: ${PROJECT_FIELD_DESCRIPTIONS[p.slug] ?? "a shaded sphere"}, rendered as a diagonal line-screen halftone.`,

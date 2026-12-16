@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ALL_PROJECTS, getContent, type Project } from "@/lib/content";
+import { ALL_PROJECTS, getContent, type Project, type Recognition } from "@/lib/content";
+import { month } from "./dates";
 import { DemoPlayer } from "./demo-player";
 import { SiteFooter } from "./footer";
 import { Ext, PAGE_STYLE, PAPER_SHADER_STYLE, Row } from "./home-page";
@@ -12,6 +13,7 @@ import { PaletteHost } from "./palette-host";
 import type { PaletteData, PaletteTarget } from "./palette-items";
 import { Dock, ProjectStack } from "./parts";
 import { publicFile, stackLogos, toWorkItem, usedCategories } from "./project-items";
+import { Seal } from "./seal";
 import { ProofSheet } from "./work";
 import styles from "./home.module.css";
 import sheet from "./sheet.module.css";
@@ -102,6 +104,44 @@ export function ProjectsIndex() {
   );
 }
 
+/** A project's honour: the seal, what the competition was, and how far the project went in it. */
+function Honour({ r }: { r: Recognition }) {
+  return (
+    <Row id="recognition" label="Recognition">
+      <div className={sheet.honour}>
+        <Seal recognition={r} inline />
+        <div>
+          <h3 className={sheet.honourHead}>
+            {r.rank} at the {r.event}
+          </h3>
+          <p className={sheet.honourMeta}>
+            {r.by} · {r.stage}, {r.venue} · {month(r.date)}
+          </p>
+        </div>
+      </div>
+      <div className={sheet.summary}>
+        <p className={styles.grey}>{r.about}</p>
+      </div>
+      <ol className={`${sheet.steps} ${sheet.honourPath}`}>
+        {r.path.map((s) => (
+          <li key={s.title} className={sheet.step}>
+            <div>
+              <h4 className={sheet.stepTitle}>
+                {s.title}
+                {s.reached ? <span className={sheet.reached}>AdaTwin · {r.rank}</span> : null}
+              </h4>
+              <p className={sheet.stepBody}>{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className={sheet.linksRow}>
+        <Ext href={r.href}>The competition on Hack2skill</Ext>
+      </div>
+    </Row>
+  );
+}
+
 export function projectBySlug(slug: string) {
   return ALL_PROJECTS.find((p) => p.slug === slug) ?? null;
 }
@@ -117,6 +157,7 @@ export function ProjectPage({ project: p }: { project: Project }) {
 
   const sections: NotchSection[] = [
     { id: "about", label: "What it does" },
+    ...(p.recognition ? [{ id: "recognition", label: "Recognition" }] : []),
     ...(d ? [{ id: "how", label: "How it works" }, { id: "decisions", label: "Decisions" }] : []),
     { id: "stack", label: "Stack" },
   ];
@@ -159,6 +200,8 @@ export function ProjectPage({ project: p }: { project: Project }) {
           <p className={styles.grey}>{p.how}</p>
         </div>
       </Row>
+
+      {p.recognition ? <Honour r={p.recognition} /> : null}
 
       {d ? (
         <Row id="how" label="How it works">
