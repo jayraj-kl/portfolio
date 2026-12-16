@@ -43,9 +43,13 @@ next-env.d.ts
 
 #
 .agents/
-.claude/
-.impeccable/
 skills-lock.json
+# Claude's local settings stay on this machine; the design skill is committed.
+.claude/*
+!.claude/skills/
+# The design tool's shared config and sessions are committed; its per-machine state is not.
+.impeccable/config.local.json
+.impeccable/hook.cache.json
 
 # LaTeX build artifacts
 *.aux
