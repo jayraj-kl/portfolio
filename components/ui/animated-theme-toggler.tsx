@@ -114,12 +114,15 @@ export const AnimatedThemeToggler = ({
         </clipPath>
         <g clipPath={`url(#${clipId})`}>
           <motion.circle
+            // Start where the theme already is: there is no earlier r or opacity to animate from.
+            initial={false}
             animate={{ r: theme === "dark" ? 10 : 8 }}
             transition={{ ease: "easeInOut", duration: 0.35 }}
             cx="16"
             cy="16"
           />
           <motion.g
+            initial={false}
             animate={{
               scale: theme === "dark" ? 0.5 : 1,
               opacity: theme === "dark" ? 0 : 1,
