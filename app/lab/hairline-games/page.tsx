@@ -12,10 +12,6 @@ export const metadata: Metadata = {
 const GAMES = [
   { name: "tilt-tray", title: "Tilt tray" },
   { name: "stacker", title: "Stacker" },
-  { name: "rolling-block", title: "Rolling block" },
-  { name: "crates", title: "Crates" },
-  { name: "lights-out", title: "Lights out" },
-  { name: "putting-green", title: "Putting green" },
 ];
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ only?: string }> }) {
