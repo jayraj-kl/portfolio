@@ -29,7 +29,7 @@ function weekIndex(day: string): number {
 }
 
 // One DSA problem is each weekday's task, so a weekday that is done is a problem done.
-function dsaDone(week: Week, doneDays: ReadonlySet<string>): number {
+export function dsaDone(week: Week, doneDays: ReadonlySet<string>): number {
   if (!week.dsa) return 0;
   return [0, 1, 2, 3, 4].filter((i) => doneDays.has(addDays(week.start, i))).length;
 }
@@ -218,7 +218,7 @@ export function Calendar() {
   );
 }
 
-function daysLeft(today: string, date: string): string {
+export function daysLeft(today: string, date: string): string {
   const days = daysBetween(today, date);
   if (days === 0) return "today";
   const count = Math.abs(days);

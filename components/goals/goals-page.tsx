@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { MAPS, MONTHS, NORMAL_WEEK, PLANS, RULES } from "@/components/goals/plan";
+import { CHARTS, MAPS, MONTHS, NORMAL_WEEK, PLANS, RULES } from "@/components/goals/plan";
 import { Calendar, Goals, Today } from "@/components/goals/sections";
+import { Timeline, TimelineHint } from "@/components/goals/timeline";
 import { PAGE_STYLE, PAPER_SHADER_STYLE, Ext, Row } from "@/components/home/home-page";
 import { PressFeedback } from "@/components/home/interactive";
 import { Dock } from "@/components/home/parts";
@@ -25,6 +26,13 @@ export function GoalsPage() {
 
         <Row id="goals" label="Goals">
           <Goals />
+        </Row>
+
+        <Row id="timeline" label="The year">
+          <TimelineHint />
+          {CHARTS.map((chart) => (
+            <Timeline key={chart.title} {...chart} />
+          ))}
         </Row>
 
         <Row id="plan" label="The plan behind it">

@@ -366,6 +366,62 @@ export const CHECKPOINTS: { date: string; question: string; ifNot: string }[] = 
   { date: "2027-05-24", question: "Is the second paper ready?", ifNot: "Send it to the next cycle and keep Saturdays free" },
 ];
 
+// The plan as bars. A bar with no end is a single day: a choice or a check. `main` is the one that
+// leads, and `open` is one still to be decided.
+export interface Chart {
+  title: string;
+  // First day shown, and the day after the last.
+  from: string;
+  to: string;
+  // Where the month lines fall.
+  months: string[];
+  bars: Bar[];
+}
+
+export interface Bar {
+  name: string;
+  // Whose tasks it counts.
+  goal: GoalId;
+  start: string;
+  end?: string;
+  main?: true;
+  open?: true;
+}
+
+export const CHARTS: Chart[] = [
+  {
+    title: "Grad school applications lead the second half, whatever I choose in March",
+    from: "2027-01-01",
+    to: "2028-01-01",
+    months: ["2027-01-01", "2027-03-01", "2027-05-01", "2027-07-01", "2027-09-01", "2027-11-01"],
+    bars: [
+      { name: "Research paper", goal: "paper", start: "2027-01-04", end: "2027-06-30" },
+      { name: "Karpathy playlist", goal: "study", start: "2027-01-02", end: "2027-01-31" },
+      { name: "RL basics and project", goal: "study", start: "2027-02-01", end: "2027-06-13" },
+      { name: "Second paper", goal: "second", start: "2027-02-06", end: "2027-05-24" },
+      { name: "Jobs, research, both?", goal: "next", start: "2027-03-01" },
+      { name: "Research applications", goal: "next", start: "2027-03-22", end: "2027-04-15" },
+      { name: "My chosen path", goal: "next", start: "2027-07-05", end: "2027-12-31", open: true },
+      { name: "Grad applications", goal: "grad", start: "2027-07-12", end: "2027-12-19", main: true },
+    ],
+  },
+  {
+    title: "January to June: the research paper runs throughout, other goals take turns",
+    from: "2026-12-29",
+    to: "2027-07-01",
+    months: ["2027-01-01", "2027-02-01", "2027-03-01", "2027-04-01", "2027-05-01", "2027-06-01"],
+    bars: [
+      { name: "Research paper", goal: "paper", start: "2027-01-04", end: "2027-06-30", main: true },
+      { name: "DSA, weekdays", goal: "dsa", start: "2027-01-04", end: "2027-06-30" },
+      { name: "Zero to Hero", goal: "study", start: "2026-12-29", end: "2027-01-31" },
+      { name: "RL, four evenings", goal: "study", start: "2027-02-01", end: "2027-06-30" },
+      { name: "Second paper, Saturdays", goal: "second", start: "2027-02-06", end: "2027-05-24" },
+      { name: "Choose: jobs, research?", goal: "next", start: "2027-03-01" },
+      { name: "Check: RL at the lab?", goal: "study", start: "2027-03-15" },
+    ],
+  },
+];
+
 export const MONTHS: { month: string; paper: string; study: string; second: string; dsa: string }[] = [
   { month: "January", paper: "Platform running, one-page problem statement agreed", study: "Zero to Hero finished", second: "One message about status and my part", dsa: "15: arrays, two pointers, sliding window" },
   { month: "February", paper: "Baseline and first experiment", study: "RL map 1 and 2: first environment and agent, Pong from Pixels. DL map 18", second: "Scope fixed, my section outlined", dsa: "30: stacks, binary search, linked lists" },
