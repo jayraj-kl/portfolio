@@ -1,0 +1,383 @@
+/* The goals page sits on the home page's plate: its colours, type and frame all come from .root
+   in components/home/home.module.css. */
+
+/* Room for the dock to float clear of the last section. */
+.goals main {
+  padding-bottom: 104px;
+}
+
+/* ---------- Today ---------- */
+
+.goals .goals-date {
+  font-family: var(--home-display), sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.5rem, 9vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* Two tones, like the home page's headline. */
+.goals .goals-date span {
+  display: block;
+}
+
+.goals .goals-date span + span {
+  color: var(--grey-display);
+}
+
+.goals .goals-line {
+  margin-top: 18px;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.goals .goals-action {
+  height: 44px;
+  margin-top: 22px;
+}
+
+/* The pixel button in the site's type, tall enough for a thumb. One width, so it holds still when
+   Undo appears. */
+.goals .goals-button {
+  --inter: var(--home-sans);
+  width: 232px;
+  height: 100%;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+/* ---------- The calendar ---------- */
+
+.goals .goals-blank {
+  min-height: 27rem;
+}
+
+.goals .goals-calendar {
+  display: grid;
+  gap: 28px 40px;
+  margin-top: 44px;
+}
+
+.goals .goals-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.goals .goals-month-head > div {
+  display: flex;
+}
+
+.goals .goals-month-head button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.goals .goals-month-head button:disabled {
+  color: var(--rule-strong);
+  cursor: default;
+}
+
+.goals .goals-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+/* A week is one button, the width of the calendar. */
+.goals .goals-week {
+  height: 44px;
+  padding: 0;
+  align-items: center;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--ink);
+  font: 400 0.875rem/1 var(--home-mono), ui-monospace, monospace;
+  cursor: pointer;
+}
+
+.goals .goals-week:focus-visible {
+  outline-offset: -2px;
+}
+
+.goals .goals-week[aria-pressed="true"] {
+  background: var(--rule);
+}
+
+@media (hover: hover) {
+  .goals .goals-week:not([aria-pressed="true"]):hover {
+    background: var(--paper-2);
+  }
+}
+
+.goals .goals-day {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+.goals .goals-day[data-outside] {
+  color: var(--grey);
+}
+
+.goals .goals-day[data-today] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.goals .goals-day[data-done] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.goals .goals-day[data-deadline]::after {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+  content: "";
+}
+
+.goals .goals-week[aria-pressed="true"] .goals-day::after {
+  box-shadow: 0 0 0 2px var(--rule);
+}
+
+.goals .goals-key {
+  margin-top: 10px;
+}
+
+.goals .goals-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  line-height: 1.45;
+}
+
+.goals .goals-panel h3 {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+.goals .goals-panel strong {
+  font-weight: 600;
+}
+
+.goals .goals-panel ul {
+  display: grid;
+  gap: 12px;
+}
+
+.goals .goals-task {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.goals .goals-task input {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  appearance: none;
+  cursor: pointer;
+}
+
+.goals .goals-task input::after {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform 180ms var(--ease-out);
+  content: "";
+}
+
+.goals .goals-task input:checked::after {
+  transform: none;
+}
+
+.goals .goals-task > :nth-child(3) {
+  padding-top: 5px;
+}
+
+.goals .goals-task span[data-due] {
+  font-weight: 600;
+}
+
+.goals .goals-task input:checked + span {
+  color: var(--grey);
+  text-decoration: line-through;
+}
+
+/* ---------- Goals ---------- */
+
+.goals .goals-tier {
+  display: grid;
+  gap: 12px 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.goals .goals-tier:last-child {
+  padding-bottom: 0;
+}
+
+.goals .goals-tier > ul {
+  display: grid;
+  gap: 16px;
+}
+
+.goals .goals-tier li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.goals .goals-tier h4 {
+  font-weight: 500;
+}
+
+/* ---------- The plan, folded away ---------- */
+
+.goals .goals-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 24px;
+}
+
+.goals .goals-details {
+  border-top: 1px solid var(--rule);
+}
+
+.goals .goals-details:last-of-type {
+  border-bottom: 1px solid var(--rule);
+}
+
+.goals .goals-details summary {
+  padding: 14px 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.goals .goals-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  align-items: baseline;
+}
+
+.goals .goals-slot > :nth-child(2) {
+  grid-row: 2;
+}
+
+.goals .goals-rules {
+  display: grid;
+  gap: 20px 28px;
+  margin: 24px 0;
+}
+
+.goals .goals-rules dt {
+  font-weight: 600;
+}
+
+.goals .goals-rules dd {
+  margin: 2px 0 0;
+}
+
+.goals .goals-details section {
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.goals .goals-details > p {
+  padding-bottom: 16px;
+}
+
+.goals .goals-details h3 {
+  font-family: var(--home-display), sans-serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+}
+
+.goals .goals-details section dl {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.goals .goals-details section dt {
+  color: var(--grey);
+}
+
+.goals .goals-details section dd {
+  margin: 0 0 8px;
+}
+
+@media (min-width: 720px) {
+  .goals .goals-calendar {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    /* The tallest month's height, so the page holds still between months. */
+    min-height: 25rem;
+  }
+
+  .goals .goals-tier {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  .goals .goals-slot {
+    grid-template-columns: 12rem minmax(0, 1fr) auto;
+  }
+
+  .goals .goals-slot > :nth-child(2) {
+    grid-row: auto;
+  }
+
+  .goals .goals-rules {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .goals .goals-details section dl {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 6px 16px;
+  }
+
+  .goals .goals-details section dd {
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goals .goals-day,
+  .goals .goals-task input::after {
+    transition: none;
+  }
+}

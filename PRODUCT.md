@@ -35,6 +35,7 @@ Proof over claims: real employers and venues, how each system is built, papers w
 - Project detail copy beyond the current what/how sentences is drafted from each project's code and README and then edited by Jayraj (confirmed 2026-12-06); it states only what the code shows.
 - Load smoothness is a hard constraint: transform/opacity-only motion, no stylesheets inserted at runtime, a staged load order (`lib/load-order.ts`).
 - `/gre` is a private tracker: never linked, listed or shown anywhere on the site.
+- `/goals` is private: never linked, listed or shown anywhere on the site.
 
 ## Brand Commitments
 
